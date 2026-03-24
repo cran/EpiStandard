@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Calculate Directly Standardised Rates</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Calculate Directly Standardised Rates</h1>
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>This vignette illustrates how <code>EpiStandard</code> can be used to
+age standardise results.</p>
+</div>
+<div id="directly-standardised-rates-for-age-standardisation" class="section level1">
+<h1>Directly Standardised Rates for Age Standardisation</h1>
+<p>Directly standardised rates are used to adjust rates of outcomes,
+such as disease or death, within a population to account for age. They
+work by assigning a weight to each age group, taken from a standard
+population, and applying these weights to the group-specific rates. This
+produces adjusted rates that remove the influence of age, making
+longitudinal trends easier to interpret.</p>
+</div>
+<div id="example" class="section level1">
+<h1>Example</h1>
+<p>For example, let’s look at incidence rates of brain cancer in Wales.
+To standardise this by age group, we can use the function
+<code>directlyStandardiseRates</code>. To do this we will need data on
+the outcome of interest and the number of people at risk of developing
+the outcome (denominator), which is our <code>data</code>, and a
+standard population, which is our <code>refdata</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; Attaching package: &#39;dplyr&#39;</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; The following objects are masked from &#39;package:stats&#39;:</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;     filter, lag</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; The following objects are masked from &#39;package:base&#39;:</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;     intersect, setdiff, setequal, union</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">library</span>(EpiStandard)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>brain_cancer_2022 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  <span class="at">age_group =</span> <span class="fu">c</span>(<span class="st">&quot;0 to 4&quot;</span>,<span class="st">&quot;5 to 9&quot;</span>, <span class="st">&quot;10 to 14&quot;</span>, <span class="st">&quot;15 to 19&quot;</span>,<span class="st">&quot;20 to 24&quot;</span>,<span class="st">&quot;25 to 29&quot;</span>,<span class="st">&quot;30 to 34&quot;</span>,<span class="st">&quot;35 to 39&quot;</span>,<span class="st">&quot;40 to 44&quot;</span>,<span class="st">&quot;45 to 49&quot;</span>,<span class="st">&quot;50 to 54&quot;</span>,<span class="st">&quot;55 to 59&quot;</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>                <span class="st">&quot;60 to 64&quot;</span>, <span class="st">&quot;65 to 69&quot;</span>, <span class="st">&quot;70 to 74&quot;</span>, <span class="st">&quot;75 to 79&quot;</span>, <span class="st">&quot;80 to 84&quot;</span>, <span class="st">&quot;85 to 89&quot;</span>, <span class="st">&quot;90 to 150&quot;</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>  <span class="at">cases =</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">2</span>,<span class="dv">6</span>,<span class="dv">6</span>,<span class="dv">14</span>,<span class="dv">8</span>,<span class="dv">9</span>,<span class="dv">17</span>,<span class="dv">19</span>,<span class="dv">34</span>,<span class="dv">30</span>,<span class="dv">39</span>,<span class="dv">41</span>,<span class="dv">23</span>,<span class="dv">13</span>,<span class="dv">7</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>  <span class="at">denominator =</span> <span class="fu">c</span>(<span class="dv">152519</span>,<span class="dv">174409</span>,<span class="dv">186628</span>,<span class="dv">177708</span>,<span class="dv">184964</span>,<span class="dv">187669</span>,<span class="dv">199578</span>,<span class="dv">192117</span>,<span class="dv">181871</span>,<span class="dv">176614</span>,<span class="dv">213390</span>,<span class="dv">224095</span>,<span class="dv">206338</span>,<span class="dv">180033</span>,<span class="dv">173220</span>,<span class="dv">144499</span>,<span class="dv">90861</span>,<span class="dv">54621</span>,<span class="dv">30506</span>))</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>standard <span class="ot">&lt;-</span> <span class="fu">standardPopulation</span>(<span class="at">region =</span> <span class="st">&quot;Europe&quot;</span>)</span></code></pre></div>
+<p>Data on brain cancer in Wales was obtained from <a href="https://phw.nhs.wales/services-and-teams/welsh-cancer-intelligence-and-surveillance-unit-wcisu/cancer-reporting-tool-official-statistics/cancer-incidence/">Public
+Health Wales</a>. Note, the age groups used in <code>data</code> and
+<code>refdata</code> must match.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">directlyStandardiseRates</span>(<span class="at">data =</span> brain_cancer_2022,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>                          <span class="at">event =</span> <span class="st">&quot;cases&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>                          <span class="at">denominator =</span> <span class="st">&quot;denominator&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>                          <span class="at">age =</span> <span class="st">&quot;age_group&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>                          <span class="at">pop =</span> <span class="st">&quot;pop&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>                          <span class="at">refdata =</span> standard) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="fu">glimpse</span>()</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; Rows: 1</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; Columns: 8</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; $ cases                        &lt;dbl&gt; 285</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; $ denominator                  &lt;dbl&gt; 3131640</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; $ crude_rate                   &lt;dbl&gt; 9.1007</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; $ crude_rate_95CI_lower        &lt;dbl&gt; 8.0441</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; $ crude_rate_95CI_upper        &lt;dbl&gt; 10.1572</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate            &lt;dbl&gt; 8.6525</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate_95CI_lower &lt;dbl&gt; 7.6426</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate_95CI_upper &lt;dbl&gt; 9.6624</span></span></code></pre></div>
+</div>
+<div id="using-your-own-standard-population" class="section level1">
+<h1>Using your own standard population</h1>
+<p>By default, the Rather than using one of the standard populations
+provided by the function <code>standardPopulation</code>, it is also
+possible to use a bespoke standard population.</p>
+<p>Let’s repeat the above example, but this time using a standard
+population specifically for Wales. This was obtained from the <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/bulletins/populationandhouseholdestimateswales/census2021#age-and-sex-of-the-population">2021
+Welsh Census</a>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>wales_standard <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">age_group =</span> <span class="fu">c</span>(<span class="st">&quot;0 to 4&quot;</span>,<span class="st">&quot;5 to 9&quot;</span>, <span class="st">&quot;10 to 14&quot;</span>, <span class="st">&quot;15 to 19&quot;</span>,<span class="st">&quot;20 to 24&quot;</span>,<span class="st">&quot;25 to 29&quot;</span>,<span class="st">&quot;30 to 34&quot;</span>,<span class="st">&quot;35 to 39&quot;</span>,<span class="st">&quot;40 to 44&quot;</span>,<span class="st">&quot;45 to 49&quot;</span>,<span class="st">&quot;50 to 54&quot;</span>,<span class="st">&quot;55 to 59&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                <span class="st">&quot;60 to 64&quot;</span>, <span class="st">&quot;65 to 69&quot;</span>, <span class="st">&quot;70 to 74&quot;</span>, <span class="st">&quot;75 to 79&quot;</span>, <span class="st">&quot;80 to 84&quot;</span>, <span class="st">&quot;85 to 89&quot;</span>, <span class="st">&quot;90 to 150&quot;</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">pop =</span> <span class="fu">c</span>(<span class="dv">162528</span>,<span class="dv">165436</span>,<span class="dv">175568</span>,<span class="dv">182829</span>,<span class="dv">194959</span>,<span class="dv">186466</span>,<span class="dv">187941</span>,<span class="dv">188607</span>,<span class="dv">198164</span>,<span class="dv">207383</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>          <span class="dv">213638</span>,<span class="dv">209169</span>,<span class="dv">206018</span>,<span class="dv">176291</span>,<span class="dv">163639</span>,<span class="dv">129008</span>,<span class="dv">95844</span>,<span class="dv">63537</span>,<span class="dv">39003</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">directlyStandardiseRates</span>(<span class="at">data =</span> brain_cancer_2022,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>                          <span class="at">event =</span> <span class="st">&quot;cases&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>                          <span class="at">denominator =</span> <span class="st">&quot;denominator&quot;</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>                          <span class="at">age =</span> <span class="st">&quot;age_group&quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>                          <span class="at">pop =</span> <span class="st">&quot;pop&quot;</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>                          <span class="at">refdata =</span> wales_standard) <span class="sc">|&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  <span class="fu">glimpse</span>()</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; Rows: 1</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; Columns: 8</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; $ cases                        &lt;dbl&gt; 285</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; $ denominator                  &lt;dbl&gt; 3131640</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; $ crude_rate                   &lt;dbl&gt; 9.1007</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; $ crude_rate_95CI_lower        &lt;dbl&gt; 8.0441</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; $ crude_rate_95CI_upper        &lt;dbl&gt; 10.1572</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate            &lt;dbl&gt; 9.0148</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate_95CI_lower &lt;dbl&gt; 7.9644</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate_95CI_upper &lt;dbl&gt; 10.0652</span></span></code></pre></div>
+</div>
+<div id="adding-stratifications" class="section level1">
+<h1>Adding stratifications</h1>
+<p>Sometimes additional stratifications are required, for example sex,
+region, ethnicity etc. This can be added to the
+<code>directlyStandardiseRates</code> function using the argument
+<code>strata</code>. For example, if we want to look at longitudinal
+trends, we’d want to calculate the standardised rates for each year
+separately.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>brain_cancer_2122 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">age_group =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;0 to 4&quot;</span>,<span class="st">&quot;5 to 9&quot;</span>, <span class="st">&quot;10 to 14&quot;</span>, <span class="st">&quot;15 to 19&quot;</span>,<span class="st">&quot;20 to 24&quot;</span>,<span class="st">&quot;25 to 29&quot;</span>,<span class="st">&quot;30 to 34&quot;</span>,<span class="st">&quot;35 to 39&quot;</span>,<span class="st">&quot;40 to 44&quot;</span>,<span class="st">&quot;45 to 49&quot;</span>,<span class="st">&quot;50 to 54&quot;</span>,<span class="st">&quot;55 to 59&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                <span class="st">&quot;60 to 64&quot;</span>, <span class="st">&quot;65 to 69&quot;</span>, <span class="st">&quot;70 to 74&quot;</span>, <span class="st">&quot;75 to 79&quot;</span>, <span class="st">&quot;80 to 84&quot;</span>, <span class="st">&quot;85 to 89&quot;</span>, <span class="st">&quot;90 to 150&quot;</span>),<span class="dv">2</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">cases =</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">2</span>,<span class="dv">6</span>,<span class="dv">6</span>,<span class="dv">14</span>,<span class="dv">8</span>,<span class="dv">9</span>,<span class="dv">17</span>,<span class="dv">19</span>,<span class="dv">34</span>,<span class="dv">30</span>,<span class="dv">39</span>,<span class="dv">41</span>,<span class="dv">23</span>,<span class="dv">13</span>,<span class="dv">7</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>            <span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">5</span>,<span class="dv">5</span>,<span class="dv">1</span>,<span class="dv">3</span>,<span class="dv">3</span>,<span class="dv">6</span>,<span class="dv">12</span>,<span class="dv">14</span>,<span class="dv">24</span>,<span class="dv">18</span>,<span class="dv">21</span>,<span class="dv">22</span>,<span class="dv">36</span>,<span class="dv">38</span>,<span class="dv">28</span>,<span class="dv">17</span>,<span class="dv">2</span>),</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">denominator =</span> <span class="fu">c</span>(<span class="dv">152519</span>,<span class="dv">174409</span>,<span class="dv">186628</span>,<span class="dv">177708</span>,<span class="dv">184964</span>,<span class="dv">187669</span>,<span class="dv">199578</span>,<span class="dv">192117</span>,<span class="dv">181871</span>,<span class="dv">176614</span>,<span class="dv">213390</span>,<span class="dv">224095</span>,<span class="dv">206338</span>,<span class="dv">180033</span>,<span class="dv">173220</span>,<span class="dv">144499</span>,<span class="dv">90861</span>,<span class="dv">54621</span>,<span class="dv">30506</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>                  <span class="dv">153564</span>,<span class="dv">175351</span>,<span class="dv">183177</span>,<span class="dv">174911</span>,<span class="dv">185152</span>,<span class="dv">185530</span>,<span class="dv">196157</span>,<span class="dv">186861</span>,<span class="dv">176206</span>,<span class="dv">183537</span>,<span class="dv">215783</span>,<span class="dv">222933</span>,<span class="dv">200666</span>,<span class="dv">178021</span>,<span class="dv">181109</span>,<span class="dv">133820</span>,<span class="dv">89018</span>,<span class="dv">53636</span>,<span class="dv">30201</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">&quot;2022&quot;</span>,<span class="dv">19</span>), <span class="fu">rep</span>(<span class="st">&quot;2021&quot;</span>, <span class="dv">19</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="fu">directlyStandardiseRates</span>(<span class="at">data =</span> brain_cancer_2122,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>                          <span class="at">event =</span> <span class="st">&quot;cases&quot;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>                          <span class="at">denominator =</span> <span class="st">&quot;denominator&quot;</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>                          <span class="at">age =</span> <span class="st">&quot;age_group&quot;</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>                          <span class="at">pop =</span> <span class="st">&quot;pop&quot;</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>                          <span class="at">strata =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>                          <span class="at">refdata =</span> wales_standard) <span class="sc">|&gt;</span> </span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>  <span class="fu">glimpse</span>()</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; Rows: 2</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; Columns: 9</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt; $ year                         &lt;chr&gt; &quot;2022&quot;, &quot;2021&quot;</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; $ cases                        &lt;dbl&gt; 285, 266</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt; $ denominator                  &lt;dbl&gt; 3131640, 3105633</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt; $ crude_rate                   &lt;dbl&gt; 9.1007, 8.5651</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; $ crude_rate_95CI_lower        &lt;dbl&gt; 8.0441, 7.5358</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt; $ crude_rate_95CI_upper        &lt;dbl&gt; 10.1572, 9.5944</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate            &lt;dbl&gt; 9.0148, 8.5603</span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate_95CI_lower &lt;dbl&gt; 7.9644, 7.5281</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt; $ standardised_rate_95CI_upper &lt;dbl&gt; 10.0652, 9.5925</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
